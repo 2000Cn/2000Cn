@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Landed in Guwahati. December.</title>
+<style>
+  :root{
+    --night:#03080F; --navy:#071426; --deep:#12355E; --ice:#9BE1FF; --ice2:#DDF4FF;
+    --sign:#FFC72C; --red:#FF3B3B; --card-a:#0D2036; --card-b:#060E19; --hair:rgba(155,225,255,.45);
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ width:1080px; height:1920px; overflow:hidden; background:var(--night); }
+  body{ font-family:'Inter Display','Inter',sans-serif; color:#fff; -webkit-font-smoothing:antialiased; }
+  .abs{ position:absolute; }
+  #stage{ position:absolute; inset:0; overflow:hidden;
+          background:radial-gradient(120% 70% at 50% 0%, var(--deep), var(--navy) 55%, var(--night)); }
+  .fog{ position:absolute; border-radius:50%; background:#E8F4FF; filter:blur(70px); }
+  .light{ position:absolute; width:14px; height:14px; border-radius:50%; background:var(--sign); box-shadow:0 0 18px 6px rgba(255,199,44,.55); }
+  #hud{ position:absolute; left:48px; right:48px; top:56px; display:flex; justify-content:space-between; align-items:center;
+        font:600 30px 'JetBrains Mono',monospace; letter-spacing:.06em; color:var(--sign); padding-bottom:16px; border-bottom:2px solid rgba(255,199,44,.5); }
+  #hud .l{ display:flex; align-items:center; gap:14px; }
+  #hud svg{ width:34px; height:34px; fill:var(--sign); transform:rotate(90deg); }
+  #hud .dot{ display:inline-block; width:12px; height:12px; border-radius:50%; background:var(--red); margin-right:10px; vertical-align:2px; }
+  #cam{ position:absolute; inset:0; }
+  .scene{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:44px; padding:180px 60px 120px; opacity:0; }
+  .card{ background:linear-gradient(160deg,var(--card-a),var(--card-b)); border:2px solid var(--hair); border-radius:36px;
+         box-shadow:0 40px 90px rgba(0,0,0,.6), 0 0 60px rgba(155,225,255,.12); }
+  .kin{ font-weight:900; font-size:116px; line-height:1.06; text-align:center; max-width:960px; letter-spacing:-.01em; text-shadow:0 8px 30px rgba(0,0,0,.45); }
+  .kin.sm{ font-size:92px; }
+  .word{ display:inline-block; white-space:pre; }
+  .letter{ display:inline-block; white-space:pre; }
+  .y{ color:var(--sign); } .i{ color:var(--ice); }
+  .kicker{ font:700 40px 'JetBrains Mono',monospace; letter-spacing:.14em; color:var(--sign); text-transform:uppercase; }
+  .emoji{ font-family:'Noto Color Emoji'; line-height:1; }
+
+  /* 1 arrivals board */
+  .board{ width:960px; padding:40px 40px 44px; display:flex; flex-direction:column; gap:26px; }
+  .board .row{ display:flex; justify-content:space-between; font:600 30px 'JetBrains Mono',monospace; color:rgba(255,255,255,.75); letter-spacing:.08em; }
+  .board .row b{ color:var(--sign); font-weight:700; }
+  .tiles{ display:flex; gap:8px; justify-content:center; }
+  .tile{ width:102px; height:150px; border-radius:12px; background:linear-gradient(#151515 49%, #000 50%, #1b1b1b 51%);
+         display:flex; align-items:center; justify-content:center; font:800 112px 'JetBrains Mono',monospace; color:var(--sign); box-shadow:inset 0 0 0 2px #2a2a2a; }
+  .temp{ display:flex; justify-content:space-between; align-items:baseline; font:700 34px 'JetBrains Mono',monospace; color:rgba(255,255,255,.8); }
+  .temp .big{ font:900 120px 'Inter Display'; color:var(--ice); letter-spacing:-.02em; }
+  .status{ font:800 40px 'JetBrains Mono',monospace; color:#3DFF8B; letter-spacing:.1em; }
+
+  /* 3 doors */
+  .door{ position:absolute; top:0; bottom:0; width:50%; background:linear-gradient(90deg,#4B5666,#8A96A8 50%,#5B6676); }
+  .door.l{ left:0; border-right:6px solid #2A313B; } .door.r{ right:0; border-left:6px solid #2A313B; }
+  .door .win{ position:absolute; top:520px; width:240px; height:320px; border-radius:110px; background:#0B1B2E; border:14px solid #3A4350; }
+  .door.l .win{ right:80px; } .door.r .win{ left:80px; }
+  .door .lbl{ position:absolute; top:1000px; font:800 44px 'JetBrains Mono'; color:#FFD34D; letter-spacing:.1em; }
+  .door.l .lbl{ right:70px; } .door.r .lbl{ left:70px; }
+  #flash{ position:absolute; inset:0; background:#F4FBFF; opacity:0; }
+
+  /* 5,8 fan */
+  .fan{ display:flex; align-items:center; justify-content:center; margin-top:20px; }
+  .fan .card{ width:312px; height:400px; margin:0 -22px; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; }
+  .fan .card:nth-child(1){ z-index:1; } .fan .card:nth-child(2){ z-index:2; } .fan .card:nth-child(3){ z-index:3; }
+  .fan .em{ font-size:120px; }
+  .fan .lab{ font-weight:900; font-size:52px; }
+  .fan .no{ font:700 30px 'JetBrains Mono'; color:var(--sign); letter-spacing:.2em; }
+  .fan svg.x{ position:absolute; inset:0; margin:auto; width:250px; height:250px; }
+  .fan svg.x path{ stroke:var(--red); stroke-width:2.8; stroke-linecap:round; fill:none; filter:drop-shadow(0 0 1px rgba(0,0,0,.6)); }
+
+  /* 7 belt */
+  #belt{ position:absolute; left:-40px; right:-40px; top:1330px; height:120px; background:#1C232D; border-top:10px solid #3A4350; border-bottom:10px solid #3A4350; overflow:hidden; }
+  #beltStripes{ position:absolute; top:0; bottom:0; left:-200px; width:1600px;
+                background:repeating-linear-gradient(90deg,#252D38 0 60px,#161B22 60px 120px); }
+  .bag{ position:absolute; top:1150px; width:220px; height:180px; border-radius:26px; border:6px solid rgba(0,0,0,.35); }
+  .bag::before{ content:''; position:absolute; left:60px; top:-36px; width:88px; height:40px; border:10px solid #333; border-bottom:0; border-radius:20px 20px 0 0; }
+
+  /* 9 tea */
+  .tea{ position:relative; width:420px; height:360px; display:flex; align-items:flex-end; justify-content:center; }
+  .tea .cup{ font-size:280px; }
+  .steam{ position:absolute; top:-40px; width:40px; height:160px; }
+  .steam path{ stroke:rgba(255,255,255,.75); stroke-width:3; fill:none; stroke-linecap:round; }
+  .stamp{ position:absolute; right:-150px; top:10px; padding:16px 30px; border:8px solid var(--red); border-radius:18px; color:var(--red);
+          font:900 96px 'Inter Display'; background:rgba(6,14,25,.96); }
+
+  /* 10 bubble */
+  .bubble{ position:relative; background:#fff; color:#0A1626; border-radius:56px; padding:44px 64px; font-weight:900; font-size:110px; line-height:1; }
+  .bubble::after{ content:''; position:absolute; left:80px; bottom:-46px; border:26px solid transparent; border-top:30px solid #fff; border-left:30px solid #fff; }
+  .trans{ font:600 44px 'JetBrains Mono'; color:var(--ice); }
+
+  /* 11 boarding pass */
+  .pass{ width:940px; overflow:hidden; padding:0; }
+  .pass .band{ background:var(--sign); color:#111; font:800 36px 'JetBrains Mono'; letter-spacing:.18em; padding:22px 40px; display:flex; justify-content:space-between; align-items:center; }
+  .pass .band svg{ width:44px; height:44px; fill:#111; transform:rotate(90deg); }
+  .pass .body{ padding:40px 44px 44px; display:flex; flex-direction:column; gap:30px; }
+  .pass .title{ font-weight:900; font-size:94px; line-height:1; }
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:22px 30px; }
+  .f span{ display:block; font:600 26px 'JetBrains Mono'; color:rgba(255,255,255,.6); letter-spacing:.14em; }
+  .f b{ display:block; font-weight:900; font-size:60px; color:var(--ice); }
+  .cut{ border-top:4px dashed rgba(155,225,255,.35); }
+  .barcode{ height:90px; background:repeating-linear-gradient(90deg,#fff 0 6px,transparent 6px 10px,#fff 10px 12px,transparent 12px 20px,#fff 20px 28px,transparent 28px 31px); opacity:.85; }
+
+  #plane{ position:absolute; top:880px; left:0; width:170px; height:170px; fill:#fff; opacity:0; filter:drop-shadow(0 0 20px rgba(155,225,255,.9)); }
+  #streak{ position:absolute; top:930px; left:0; width:900px; height:70px; opacity:0;
+           background:linear-gradient(90deg,transparent,rgba(221,244,255,.85)); border-radius:40px; filter:blur(6px); }
+  .puff{ position:absolute; width:260px; height:260px; border-radius:50%; background:radial-gradient(circle,rgba(240,248,255,.9),rgba(240,248,255,0) 70%); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bgfx"></div>
+  <div id="cam"></div>
+  <div id="hud"><div class="l"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>GAU · ARRIVALS</div><div><span class="dot" id="dot"></span>06:42 · 7°C · FOG</div></div>
+</div>
+<script>
+const PLANE = '<path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/>';
+const DUR = 34, SC = 3;               // 11 scenes, 3 s each, last one holds 4 s — cuts land on the 120 BPM grid
+const $ = (h) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; };
+
+// ---------- tiny deterministic tween engine (seek-safe: render(t) is a pure function of t) ----------
+const E = {
+  lin: u => u, outCubic: u => 1 - Math.pow(1-u,3), outExpo: u => u === 1 ? 1 : 1 - Math.pow(2,-10*u),
+  outBack: u => { const c = 1.7, d = u-1; return 1 + (c+1)*d*d*d + c*d*d; }, inOutSine: u => -(Math.cos(Math.PI*u)-1)/2,
+  inCubic: u => u*u*u
+};
+const T = [], DYN = [];
+function tw(el, t0, dur, from, to, ease){ T.push({ el, t0, dur, from, to, ease: ease || 'outCubic' }); }
+function set(el, t0, v){ tw(el, t0, 0, v, v, 'lin'); }
+function pop(el, t0, on){ tw(el, t0, 0.067, { o: on ? 0 : 1 }, { o: on ? 1 : 0 }, 'lin'); }
+function render(t){
+  const st = new Map();
+  for (const k of T){
+    let m = st.get(k.el); if (!m){ m = {}; st.set(k.el, m); }
+    for (const p in k.to){
+      if (t >= k.t0){ const u = k.dur ? Math.min(1, (t-k.t0)/k.dur) : 1; m[p] = k.from[p] + (k.to[p]-k.from[p]) * E[k.ease](u); m['_'+p] = 1; }
+      else if (!m['_'+p]){ m[p] = k.from[p]; m['_'+p] = 1; }
+    }
+  }
+  for (const [el, m] of st){
+    if ('o' in m) el.style.opacity = Math.max(0, Math.min(1, m.o));
+    const x = m.x||0, y = m.y||0, s = m.s == null ? 1 : m.s, r = m.r||0, rx = m.rx||0;
+    if ('x' in m || 'y' in m || 's' in m || 'r' in m || 'rx' in m)
+      el.style.transform = (el.dataset.p ? 'perspective(500px) ' : '') + `translate(${x}px,${y}px) rotate(${r}deg) rotateX(${rx}deg) scale(${s})`;
+    if ('b' in m) el.style.filter = m.b > 0.05 ? `blur(${m.b}px)` : 'none';
+  }
+  for (const f of DYN) f(t);
+}
+
+// ---------- helpers ----------
+const cam = document.getElementById('cam');
+function scene(i){ const s = $('<div class="scene"></div>'); cam.appendChild(s); const t0 = i*SC, t1 = i === 10 ? DUR + 1 : (i+1)*SC;
+  pop(s, t0, true); if (i < 10) pop(s, t1 - 0.02, false); return s; }
+// "*word*" = sign-yellow, "_word_" = ice-blue
+function kinetic(parent, text, t0, opts){
+  opts = opts || {}; const el = $(`<div class="kin ${opts.cls||''}"></div>`); parent.appendChild(el);
+  let t = t0;
+  text.split(' ').forEach((w, wi, all) => {
+    let cls = ''; if (/^\*.*\*$/.test(w)){ cls = 'y'; w = w.slice(1,-1); } else if (/^_.*_$/.test(w)){ cls = 'i'; w = w.slice(1,-1); }
+    const span = $(`<span class="word ${cls}"></span>`);
+    Array.from(new Intl.Segmenter().segment(w), x => x.segment).forEach((ch, ci) => { const l = $('<span class="letter"></span>'); l.textContent = ch; l.dataset.p = 1;
+      if (/\p{Extended_Pictographic}/u.test(ch)) l.classList.add('emoji'); span.appendChild(l);
+      tw(l, t + ci*0.03, 0.34, { o:0, y:40, rx:-80, b:8 }, { o:1, y:0, rx:0, b:0 }); });
+    el.appendChild(span); if (wi < all.length-1) el.appendChild(document.createTextNode(' '));
+    t += opts.gap || 0.25;
+  });
+  return el;
+}
+function popIn(el, t, from){ tw(el, t, 0.5, Object.assign({ o:0, s:.6, y:40 }, from||{}), { o:1, s:1, y:0 }, 'outBack'); }
+
+// ---------- background: fog, runway lights ----------
+const bgfx = document.getElementById('bgfx');
+const fogs = [[-200,300,900,500],[500,700,800,520],[-100,1150,1000,560],[400,1500,900,520]].map(([x,y,w,h]) => {
+  const f = $(`<div class="fog" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></div>`); bgfx.appendChild(f); return f; });
+const lights = [];
+for (let i = 0; i < 9; i++){ const k = i/8, y = 1880 - i*48, sp = 520 - k*360;
+  [-1, 1].forEach(sd => { const d = $(`<div class="light" style="left:${540 + sd*sp - 7}px;top:${y}px;transform:scale(${1.3 - k*.7})"></div>`); bgfx.appendChild(d); lights.push([d, i]); }); }
+function fogLevel(t){ const up = Math.min(1, Math.max(0, (t-9)/0.6)), down = Math.min(1, Math.max(0, (t-11.6)/0.6)); return 0.13 + 0.62*up*(1-down); }
+DYN.push(t => {
+  const lv = fogLevel(t);
+  fogs.forEach((f, i) => { f.style.opacity = lv * (0.75 + 0.25*Math.sin(t*0.7 + i));
+    f.style.transform = `translate(${Math.sin(t*0.25 + i*1.7)*140}px, ${Math.cos(t*0.2 + i)*30}px)`; });
+  lights.forEach(([d, i]) => { const ph = ((t*9 - i) % 9 + 9) % 9; d.style.opacity = ph < 1.2 ? 1 : 0.25; });
+  document.getElementById('dot').style.opacity = Math.floor(t*2) % 2 ? 0.25 : 1;
+});
+
+// ---------- cut transition: plane fly-through + zoom punch ----------
+const plane = $(`<svg id="plane" viewBox="0 0 24 24">${PLANE}</svg>`), streak = $('<div id="streak"></div>');
+document.getElementById('stage').append(streak, plane);
+set(plane, 0, { r:90 });
+for (let i = 1; i <= 10; i++){ const t = i*SC;
+  tw(plane, t-0.12, 0.42, { x:-260, y:60, o:1, r:90 }, { x:1300, y:-80, o:1, r:90 }, 'inOutSine'); set(plane, t+0.31, { o:0 });
+  tw(streak, t-0.08, 0.36, { x:-1000, o:.9 }, { x:1200, o:0 }, 'inOutSine');
+  tw(cam, t, 0.11, { s:1 }, { s:1.07 }, 'outCubic'); tw(cam, t+0.11, 0.24, { s:1.07 }, { s:1 }, 'outExpo');
+}
+
+// ================= scenes =================
+// 1 — arrivals board
+(() => { const s = scene(0);
+  const k = kinetic(s, 'Now landing:', 0.15, { cls:'sm', gap:.2 });
+  const b = $(`<div class="card board">
+      <div class="row"><span>FLIGHT</span><span>FROM</span><span>STATUS</span></div>
+      <div class="row"><b>6E 7°C</b><b>SOMEWHERE WARM</b><b class="st">ON TIME</b></div>
+      <div class="tiles"></div>
+      <div class="temp"><span>TEMP</span><span class="big">7°C</span></div>
+      <div class="row"><span>FEELS LIKE</span><b>ANTARCTICA</b></div>
+      <div class="status">● LANDED</div></div>`);
+  s.appendChild(b); popIn(b, 0.3, { s:.9, y:80 });
+  const tiles = b.querySelector('.tiles'), word = 'GUWAHATI', CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const tl = Array.from(word).map((c, i) => { const d = $('<div class="tile"></div>'); d.dataset.p = 1; tiles.appendChild(d);
+    tw(d, 0.75 + i*0.11, 0.18, { rx:80 }, { rx:0 }); return d; });
+  DYN.push(t => tl.forEach((d, i) => { const settle = 0.75 + i*0.11;
+    d.textContent = t < 0.45 ? '' : t < settle ? CH[(Math.floor(t*24) + i*7) % CH.length] : word[i]; }));
+  const big = b.querySelector('.big'), st = b.querySelector('.status');
+  popIn(big, 1.7, { s:1.6 });
+  set(st, 0, { o:0 }); pop(st, 2.1, true);
+  DYN.push(t => { if (t > 2.1 && t < 3) st.style.opacity = Math.floor(t*6) % 2 ? .35 : 1; });
+})();
+
+// 2 — packed
+(() => { const s = scene(1), t = 3;
+  kinetic(s, '*Packed:* one T-shirt and _confidence_', t + 0.15);
+  const row = $('<div style="display:flex;gap:60px"><span class="emoji" style="font-size:170px">👕</span><span class="emoji" style="font-size:170px">😎</span></div>');
+  s.appendChild(row); popIn(row.children[0], t + 1.55, { r:-20 }); popIn(row.children[1], t + 1.95, { r:20 });
+})();
+
+// 3 — door opens, soul leaves body
+(() => { const s = scene(2), t = 6;
+  const doors = $('<div class="abs" style="inset:0"></div>');
+  const L = $('<div class="door l"><div class="win"></div><div class="lbl">EXIT</div></div>'), R = $('<div class="door r"><div class="win"></div><div class="lbl">◀ ▶</div></div>');
+  doors.append(L, R); s.appendChild(doors);
+  tw(L, t + 0.05, 0.5, { x:0 }, { x:-600 }, 'inCubic'); tw(R, t + 0.05, 0.5, { x:0 }, { x:600 }, 'inCubic');
+  const flash = $('<div id="flash"></div>'); s.appendChild(flash);
+  tw(flash, t + 0.4, 0.15, { o:0 }, { o:1 }, 'lin'); tw(flash, t + 0.55, 0.6, { o:1 }, { o:0 }, 'outCubic');
+  const k1 = kinetic(s, 'Door opens…', t + 0.7, { cls:'sm' });
+  const k2 = kinetic(s, 'soul leaves _body_', t + 1.35);
+  const g = $('<span class="emoji" style="font-size:200px">👻</span>'); s.appendChild(g);
+  tw(g, t + 1.9, 1.1, { o:0, y:120, s:.6 }, { o:1, y:-140, s:1.1 }, 'outCubic');
+  tw(g, t + 2.4, 0.55, { o:1 }, { o:0 }, 'lin');
+  DYN.push(tt => { const a = tt > t + 0.55 && tt < t + 2.9 ? Math.max(0, 1 - (tt - t - 0.55)/2.35) : 0;
+    s.style.marginLeft = (Math.sin(tt*95)*16*a) + 'px'; s.style.marginTop = (Math.cos(tt*83)*8*a) + 'px'; });
+})();
+
+// 4 — runway fog
+(() => { const s = scene(3), t = 9;
+  const p = $(`<svg viewBox="0 0 24 24" style="width:420px;height:420px;fill:#DDF4FF">${PLANE}</svg>`); s.appendChild(p);
+  tw(p, t + 0.05, 1.4, { o:1, s:1, b:0 }, { o:0, s:.85, b:24 }, 'inOutSine');
+  const c = $('<div class="card" style="padding:48px 50px;margin-top:-300px"></div>'); s.appendChild(c);
+  popIn(c, t + 0.55, { s:.9 });
+  kinetic(c, 'Runway fog so thick,', t + 0.7, { cls:'sm', gap:.22 });
+  kinetic(c, "can't see the _plane_", t + 1.6, { cls:'sm', gap:.22 });
+})();
+
+// fanned-card builder
+function fan(parent, items, t0, gap, xes){
+  const f = $('<div class="fan"></div>'); parent.appendChild(f);
+  items.forEach(([em, lab, no], j) => {
+    const c = $(`<div class="card">${no ? '<div class="no">NO</div>' : ''}<span class="emoji em">${em}</span><div class="lab">${lab}</div></div>`); f.appendChild(c);
+    set(c, 0, { r:(j-1)*8, o:0 });
+    tw(c, t0 + j*gap, 0.5, { o:0, y:160, r:(j-1)*8 }, { o:1, y:0, r:(j-1)*8 }, 'outExpo');
+    if (xes){ const x = $('<svg class="x" viewBox="0 0 24 24"><path d="M4 4L20 20M20 4L4 20"/></svg>'); c.appendChild(x);
+      set(x, 0, { o:0, s:0 }); tw(x, t0 + j*gap + 0.33, 0.32, { o:1, s:2.2 }, { o:1, s:1 }, 'outBack'); }
+  });
+  return f;
+}
+// 5 — no jacket, no gloves, no feelings
+(() => { const s = scene(4), t = 12;
+  kinetic(s, 'Dressed for *warm*', t + 0.1, { cls:'sm', gap:.2 });
+  fan(s, [['🧥','Jacket',1],['🧤','Gloves',1],['💔','Feelings',1]], t + 0.55, 0.6, true);
+})();
+
+// 6 — dragon breath
+(() => { const s = scene(5), t = 15;
+  kinetic(s, 'Breathing out _smoke_', t + 0.15);
+  kinetic(s, 'like a *dragon*', t + 1.05);
+  const d = $('<span class="emoji" style="font-size:220px">🐉</span>'); s.appendChild(d); popIn(d, t + 1.6, { r:-15 });
+  [0, 0.45, 0.9].forEach((dt, i) => { const p = $(`<div class="puff" style="left:${180 + i*40}px;top:${1500 - i*30}px"></div>`); cam.appendChild(p);
+    set(p, 0, { o:0 }); tw(p, t + 1.7 + dt, 1.0, { o:.95, s:.3, x:0 }, { o:0, s:2.2, x:420 }, 'outCubic'); });
+})();
+
+// 7 — baggage belt
+(() => { const s = scene(6), t = 18;
+  const k = kinetic(s, 'Waiting for the *bag.*', t + 0.15); k.style.marginTop = '-520px';
+  const k2 = kinetic(s, 'And for _warmth._', t + 1.4, { cls:'sm' });
+  const belt = $('<div id="belt"><div id="beltStripes"></div></div>'); s.appendChild(belt);
+  const cols = ['#E2574C','#3A86FF','#F4B400'], bags = cols.map((c, i) => { const b = $(`<div class="bag" style="background:${c}"></div>`); s.appendChild(b); return b; });
+  DYN.push(tt => { const u = tt - t;
+    document.getElementById('beltStripes').style.transform = `translateX(${(u*260) % 120}px)`;
+    bags.forEach((b, i) => { b.style.left = (-280 + u*300 - i*420) + 'px'; }); });
+})();
+
+// 8 — opens bag
+(() => { const s = scene(7), t = 21;
+  kinetic(s, '*Opens* bag:', t + 0.1, { cls:'sm', gap:.2 });
+  fan(s, [['🩳','Shorts'],['🕶️','Shades'],['😩','Regret']], t + 0.55, 0.6, false);
+})();
+
+// 9 — ₹200 cha
+(() => { const s = scene(8), t = 24;
+  const tea = $(`<div class="tea"><span class="emoji cup">☕</span><div class="stamp">₹200</div></div>`); s.appendChild(tea);
+  popIn(tea.querySelector('.cup'), t + 0.1);
+  [-70, 0, 70].forEach((dx, i) => { const st = $(`<svg class="steam" viewBox="0 0 40 160" style="left:${190 + dx}px"><path d="M20 150 C 0 120, 40 100, 20 70 S 0 20, 20 0"/></svg>`);
+    tea.appendChild(st); DYN.push(tt => { const ph = ((tt*0.9 + i*0.33) % 1); st.style.opacity = tt > t + 0.3 ? Math.sin(ph*Math.PI)*0.9 : 0;
+      st.style.transform = `translateY(${-ph*60}px)`; }); });
+  const stamp = tea.querySelector('.stamp'); set(stamp, 0, { o:0, r:-10 });
+  tw(stamp, t + 0.5, 0.32, { o:1, s:2.4, r:-10 }, { o:1, s:1, r:-10 }, 'outBack');
+  kinetic(s, '*cha.*', t + 0.85);
+  kinetic(s, 'Worth every _rupee._', t + 1.4, { cls:'sm', gap:.22 });
+})();
+
+// 10 — driver
+(() => { const s = scene(9), t = 27;
+  kinetic(s, 'Driver in *half* *sleeves:*', t + 0.1, { cls:'sm', gap:.22 });
+  const b = $('<div class="bubble">Thanda kot? <span class="emoji">😐</span></div>'); s.appendChild(b);
+  b.style.transformOrigin = '15% 100%'; popIn(b, t + 1.05, { s:0 });
+  const tr = $('<div class="trans">(where’s the cold?)</div>'); s.appendChild(tr); set(tr, 0, { o:0 }); tw(tr, t + 1.7, 0.4, { o:0, y:20 }, { o:1, y:0 });
+})();
+
+// 11 — boarding pass close
+(() => { const s = scene(10), t = 30;
+  const p = $(`<div class="card pass">
+    <div class="band"><span>BOARDING PASS</span><svg viewBox="0 0 24 24">${PLANE}</svg></div>
+    <div class="body"><div class="title"></div>
+      <div class="grid">
+        <div class="f"><span>FROM</span><b>WARM</b></div><div class="f"><span>TO</span><b>GAU</b></div>
+        <div class="f"><span>GATE</span><b>COLD</b></div><div class="f"><span>SEAT</span><b>BLANKET</b></div>
+      </div><div class="cut"></div><div class="barcode"></div></div></div>`);
+  s.appendChild(p); popIn(p, t + 0.05, { s:.85, y:120 });
+  kinetic(p.querySelector('.title'), 'Welcome to *Guwahati.*', t + 0.35, { gap:.2 });
+  p.querySelectorAll('.f').forEach((f, i) => { set(f, 0, { o:0 }); tw(f, t + 1.2 + i*0.25, 0.4, { o:0, y:30 }, { o:1, y:0 }, 'outBack'); });
+  const k = kinetic(s, 'Survive _warmly_ ❤️', t + 2.3, { cls:'sm' });
+  tw(p, t + 2.8, 1.1, { y:0 }, { y:-10 }, 'inOutSine');
+  const black = $('<div class="abs" style="inset:0;background:#000"></div>'); document.getElementById('stage').appendChild(black);
+  set(black, 0, { o:0 }); tw(black, DUR - 0.5, 0.5, { o:0 }, { o:1 }, 'lin');
+})();
+
+// ambient camera sway (finite, deterministic)
+DYN.push(t => { const sway = Math.sin(t*1.3)*0.6; cam.style.rotate = sway + 'deg'; });
+
+T.sort((a, b) => a.t0 - b.t0);
+window.render = render; window.DURATION = DUR;
+render(0);
+</script>
+</body>
+</html>
